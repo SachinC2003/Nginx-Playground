@@ -1,0 +1,8 @@
+{
+  "name": "nginx-playground-app",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}

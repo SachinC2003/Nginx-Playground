@@ -1,0 +1,46 @@
+services:
+  app1:
+    build: ./app
+    container_name: nginx-app-1
+    environment:
+      - INSTANCE=app-1
+    networks:
+      - nginx-network
+    restart: unless-stopped
+
+  app2:
+    build: ./app
+    container_name: nginx-app-2
+    environment:
+      - INSTANCE=app-2
+    networks:
+      - nginx-network
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./static:/usr/share/nginx/html:ro
+      - nginx-cache:/var/cache/nginx
+      - nginx-logs:/var/log/nginx
+    depends_on:
+      - app1
+      - app2
+    networks:
+      - nginx-network
+    restart: unless-stopped
+
+networks:
+  nginx-network:
+    driver: bridge
+
+volumes:
+  nginx-cache:
+  nginx-logs:
